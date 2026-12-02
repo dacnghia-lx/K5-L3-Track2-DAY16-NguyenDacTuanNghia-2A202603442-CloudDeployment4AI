@@ -44,3 +44,28 @@ cleanup_ok lab=day16-solo
 ```
 
 Kiểm tra sau khi dọn cho thấy stack CloudFormation ở trạng thái `DELETE_COMPLETE`, ECR trả `RepositoryNotFoundException`, và AWS trả về 0 ECS cluster đang hoạt động, 0 CloudWatch log group và 0 tham số SSM của lượt chạy.
+
+## L4 · Phát hành v2 và quay lui
+
+Lượt L4 chạy ngày 2026-12-02 trên AWS ECS Fargate tại `us-east-1`, cùng tên lab `day16-solo`. Mỗi dòng ghi giá trị thực tế từ `/version` và digest của task Fargate ở trạng thái `HEALTHY`.
+
+| Bước | Version trả về | Image digest |
+| --- | --- | --- |
+| Khởi tạo | `v1` | `sha256:2991c77fce41d0c55a166f25b14627055b480582ae32fa1dbdd9b07bcec48cca` |
+| Phát hành | `v2` | `sha256:68592a1fb865f0e1822a6dd52633cc784311092c1aa291937ba6245cc12d27ff` |
+| Quay lui | `v1` | `sha256:2991c77fce41d0c55a166f25b14627055b480582ae32fa1dbdd9b07bcec48cca` |
+
+Image `v2` có digest riêng nhờ nhãn OCI `org.opencontainers.image.version=v2`. Khi chạy lại `./aws/lab.sh deploy v1`, ECS dùng lại đúng digest của `v1` và `/version` trả về `v1`.
+
+Kết quả `verify` và log CloudWatch của `v2` có cùng `request_id`.
+
+```text
+DAY16_SMOKE {"status": "ok", "version": "v2", "model": "gpt-6.2-sol", "provider": "openai", "request_id": "44bd2f13dc414894bf19ac9b3c623688", "reply": "Theo ghi chú Day 16, quy trình triển khai chatbot gồm 4 bước:\n\n1. **Đóng gói chatbot** thành một image container.\n2. **Đẩy image lên kho lưu trữ:** Amazon ECR trên AWS hoặc Artifact Registry trên Google Cloud.\n3. **Triển khai container:** dùng Amazon ECS với Fargate trên AWS hoặc Cloud Run trên Google Cloud. Cấp thông tin xác thực khi container khởi động, không nhúng chúng vào image.\n4. **Theo dõi nhật ký:** dùng CloudWatch trên AWS hoặc Cloud Logging trên Google Cloud. Không ghi thông tin xác thực vào nhật ký ứng dụng."}
+2026-12-02T02:54:45.030000+00:00 INFO:     chat_ok request_id=44bd2f13dc414894bf19ac9b3c623688 version=v2 latency_ms=7930 tool_calls=3
+```
+
+Đã chạy `./aws/lab.sh destroy` sau khi quay lui. CloudFormation trả trạng thái `DELETE_COMPLETE`.
+
+```text
+cleanup_ok lab=day16-solo
+```
